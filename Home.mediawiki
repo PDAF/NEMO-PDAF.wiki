@@ -1,0 +1,5 @@
+Welcome to the NEMO-PDAF wiki!
+
+Available documentation:
+* [https://github.com/PDAF/NEMO-PDAF/wiki/NEMO-PDAF-Compiling-and-running Compile and Run NEMO-PDAF]
+* [https://github.com/PDAF/NEMO-PDAF/wiki/NEMO-PDAF-Ensemble-Generation Generate Ensembles] 
