@@ -1,1 +1,0 @@
-# This Wiki collects the documentation for NEMO-PDAF #
