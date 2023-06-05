@@ -1,5 +1,3 @@
-# NEMO-PDAF Coupling #
-
 ## Getting the codes ##
 
 Using NEMO-PDAF obviously requires that you have downloaded a version of NEMO, PDAF, and the interface code coupling NEMO with PDAF, which also includes the user-routines for using PDAF. 
