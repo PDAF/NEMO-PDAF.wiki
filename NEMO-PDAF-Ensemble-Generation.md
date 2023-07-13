@@ -16,11 +16,15 @@ The compilation directly uses the compile definitions of PDAF. For this, one see
 
 ### Configuration and running
 
-The program needs the namelist file `pdaf.nml` present in the directory as well as `namelist_cfg.pdaf` from the assimilation code. 
+The program needs the namelist files `pdaf_eofcovar.nml`, `pdaf_offline.nml` present in the directory as well as `namelist_cfg.pdaf` from the online-coupled assimilation code. 
 
-Here `pdaf.nml` includes the specification for the file used to read the model grid information. In addition one specifies the type of the snapshot reading (single file with namy snapshots or many files with one snapshot each), how many model snapshots are used and the window size of the running mean in case that a running mean is subtracted. In addition one has to specify the directory from which the snapshots are read.
+Here `pdaf_offline.nml` includes in the namelist `pdaf_offline` the specification for the file used to read the model grid information. Further the possible compression of the state vector to wet grid points and the number of biogeochemical tracers can be specified (The number of biogeochemical tracers is only used if the program is compiled using the preprocessor flag '-Dkey_top').
 
-The information read from `namelist_cfg.nml` is the namelist `tasks_nml`. Here the value of `tasks` is not used by the program, because it always only uses a single task since there is no model present in the program. To read model snapshots one has to specify the input files. This is already done in the example namelist files in examples/ORCA2_PISCES.
+The file `pdaf_eofcovar.nml` includes the settings for the generation oft he covariance matrix. One specifies the type of the snapshot reading (single file with namy snapshots or many files with one snapshot each), the location of the input files and the name of ouptut directory of the covariance matrix file. Further one specifies the window size of the running mean in case that a running mean is subtracted. 
+
+The information read from `namelist_cfg.nml` is the namelist `ensemble_nml`. Here the value of `dim_ens` sets the number of snapshots that is read. 
+
+An example for all three files is available in /examples/ORCA2_PISCES.
 
 Having configured the namelists one can run the program. This can be done interactively, e.g. on a workstation or in a batch job. 
 
@@ -31,3 +35,40 @@ The program writes a NetCDF file holding the singular values (EOFs) and singular
 ## Using the covariance matrix 
 
 To use the coariance matrix to initialize the ensemble for data assimilation, one has to specify the file `file_covar` in `namelist_cfg.pdaf` and one has to set `type_ens_init = 3`. In this case, the ensemble is directly sampled from the covariance matrix information. 
+
+## Options in pdaf_eofcovar.nml
+
+File specifications
+ * **path_ens** string - directory where snapshot files are stored
+ * **file_covar** string - name of covariance matrix file
+ * **path_covar** string - directory to which covariance matrix file is written
+
+Specifications for computing the covariance matrix
+ * **do_mv** integer - (0) no multivariate normalization; (1) apply multivariate normalization for each model field (default=0)
+ * **hwindow** integer - half window size for computing a running mean (used with `running_mean`, default=5)
+ * **limit** real - lower limit for singular values (default=1.0e-10)
+ * **running_mean** integer - (0) do not use running mean; (1) subtract running mean with half window size `hwindow` from model snapshots (default=1)
+ * **subtract_mean** integer - (1) let PDAF_eofcovar subtract the long time mean of the snapshots; (0) do not subtract the long-time mean. (default=0 and fixed to =0 for running_mean=1)
+ * **type_ens_init** integer - How are snapshots read: (0) single file; (2) multiple files with 1 snapshot each (default=0)
+
+## Options in pdaf_offline.nml
+
+The file `pdaf_offline.nml` is used for generating the covariance matrix and likewise for the offline analysis step.
+
+File specifications
+ * **path_dims** string - Directory where the file holding the grid information is stored
+ * **file_dims** string - Name of the NEMO output file holding the grid information
+
+Further specifications
+ * **use_wet_state** integer - Specify compression of state vector: (0) no compression; (1) use only full vertical mesh columns when surface gird point is wet; (2) compress to store only wet grid points in the state vector (default=0)
+ * **jptra** integer - number of biogeochemical tracers included in the state vector (default=0; needs compilation with -Dkey_top)
+ * **varname** string - name of the model field in `file_dims` that is used to define the land mask
+
+## Options in namelist_cfg.pdaf
+
+This namelist file is used for the online and offline coupled implementations of NEMO-PDAF and when generating a covariance matrix.
+
+Relevant variables from this file are in the namelist `ensemble_nml`, `state_vector` and `sfields_nml`. These namelist are described in the documentation of the file `namelist_cfg.pdaf`.
+
+Specific for the generation of covariance matrices:
+ * **dim_ens** integer - This is in the namelist `ensemble_nml`. For the generation of the covariance matrix this specifies the number of snapshots that are read. The number of EOFs (singular values) specifying the covariance matrix that will be writting into the covariance matrix file will be dim_ens-1.
