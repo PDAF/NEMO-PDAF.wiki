@@ -63,7 +63,7 @@ After these preparation you should be ready to compile NEMO with activated PDAF 
 `./makenemo -n NEMO-PDAF_test -r REFERENCE_CONFIG -m YOUR_ARCH_FILE -e 'PATH_TO_MY_SRC_pdaf' add_key 'key_USE_PDAF' -j 8`
 
 
-## Running NEMO-PDAF ##
+## Running NEMO-PDAF
 
 We usually run NEMO-PDAF outside of the NEMO directory. An example run script used with SLURM and OpenMPI is in `run/run_NEMO-PDAF_N4.sl`. This is an example, and it is unlikely that works with your setup without changes.
 
@@ -72,4 +72,12 @@ Important aspects of the run script are:<br>
 - We usually deactivate the NEMO file writing (except restart files) and let only the PDAF user code write the ensmeble mean and variance into files
 - In any case, XIOS needs configuration files. The directory `run/config/` contains the configuration files used by the run script (only those which are modified for ensemble output). These are examples of the configuration of XIOS (tested only with XIOS 2.0) for ensemble output (Generally XIOS writes all outputs into the directory `001`) but needs different xml configuration files for each NEMO ensemble task.
 
+The directory `/examples/ORCA2_PISCES` provides an ensembles setup to run the ORCA2 example case of NEMO with or without PISCES biogeochemistry. 
 
+## Limitations of the code
+
+A limitation of the implementation is in the available observation modules. There are currently two observations modules
+ * **obs_ssh_mgrid_pdafomi.F90**<br>This observation module assimilates the sea surface height read from a NEMO output file (specified as `my_nemo_ssh_file.nc`). The output step is hardcoded (which can be changed by simply out-commented the corresponding lines). This mdule is more aimed for demonstration purposes
+ * **obs_sst_cmems_pdafomi.F90**<br>This observation module is coded for regional satellite sea surface temperature data as provided by the Copernicus Marine Service (CMEMS). It assumes a regular latitude/longitude grid with constant resolution. This observation module support both the interpolation form the model to the observation grid as well as super-obbing (see the page on [https://github.com/PDAF/NEMO-PDAF/wiki/Options-for-NEMO%E2%80%90PDAF Options for NEMO-PDAF] for the configuration of the observation module.
+
+Further, there is currently no functionality to compute interpolation coefficients for arbitrary grids including interpolation on ORGA grids with stretched north pole. However, this functionlity can also be implemented on the user side and then used for the interpolation observation operator provided by PDAF-OMI.
