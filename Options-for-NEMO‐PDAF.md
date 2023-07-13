@@ -84,3 +84,19 @@ This namelist specifies the variables in the state vector. The information for t
 In case of the NEMO-PDAF offline mode, the program cannot take the information about model fields from NEMO. Thus, one has to specify
  * `sfields(i)%variable`, `sfields(i)%file`, and `sfields(i)%file_state`
 
+## Namelists for observations
+
+For each observation type there is a seprate namelist which is defined in the observation module of the particular observation type. 
+
+Typical settings for the observations are (here demonstrated for the observation module `obs_sst_cmems_pdafomi.F90` (regional satellite observation of sea surface temperature for regular lat/lon grids)
+ * **assim_sst_cmems** logical - whether to assimialte this observation type
+ * **path_sst_cmems** string - directory holding the observation files
+ * **file_sst_cmems** string - name of the observation file (the code assumes monthly files)
+ * **varname_sst_cmems** string - name of the SST variable in the observation file
+ * **mode_sst_cmems** integer - 0: linear interpolation onto observation grid; 1: super-obbing by averaging up to 4 neighboring observation around a grid point
+ * **dist_sst_cmems** string - type of distance computation: 'geo' for geographic distance in km; 'gp' for grid point distance
+ * **rms_obs_sst_cmems** real - observation error standard deviation (this could be replaced by observation error from the observation file if available, but this is not included in the code)
+ * **lradius_sst_cmems** real - localization cut-off radius (in the unit according to `dist_sst_cmems`)
+ * **sradius_sst_cmems** real - localization support radius (in the unit according to `dist_sst_cmems`; usually one sets this equal to sradius_sst_cmems)
+
+The name of the options is specific for each observation type. Which options are available for a particular observation type might also vary. The declaration part in the code of an observation module will show what options are available.
