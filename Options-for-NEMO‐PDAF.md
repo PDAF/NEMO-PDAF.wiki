@@ -79,3 +79,7 @@ This namelist specifies the variables in the state vector. The information for t
 **Note:**
 * If only physics variables are included in the state vector and if these have the default names, then only `sfields(:)%file` need to be specified
 * If biogeochemical tracer are used the names of the variables are taken from NEMO. In this case also only the corresponding file names in `sfields(i)%file` (with i the indices of the tracer variables in the state vector) need to be specified
+
+**Note for the offline mode:**
+In case of the NEMO-PDAF offline mode, the program cannot take the information about model fields from NEMO. Thus, one has to specify
+ * **sfields(i)%variable**, **sfields(i)%file**, and **sfields(i)%file_state**
