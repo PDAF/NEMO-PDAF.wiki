@@ -24,7 +24,7 @@ The file `pdaf_eofcovar.nml` includes the settings for the generation oft he cov
 
 The information read from `namelist_cfg.nml` is the namelist `ensemble_nml`. Here the value of `dim_ens` sets the number of snapshots that is read. 
 
-An example for all three files is available in /examples/ORCA2_PISCES.
+A list of relevant options is given at the end of this page. An example for all three files is available in /examples/ORCA2_PISCES. 
 
 Having configured the namelists one can run the program. This can be done interactively, e.g. on a workstation or in a batch job. 
 
