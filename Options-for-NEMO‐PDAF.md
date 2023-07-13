@@ -31,8 +31,25 @@ This namelist contains specification for the IO:
 This namelist specifies the ensemble initialization
  * **ens_restart** logical - whether to perform an ensemble restart (if True, the ensemble is restarted bby letting NEMO read the individual restart file when running NEMO in spearate directories; thus no operations are performed in the PDAF user code)
  * **type_ens_init** integer - Type of the ensemble initialization: 0) read snapshots from a single files holding multiple snapshots; 2) read snapshots from a list of files each containing one snapshot; 3) initialize ensemble from covariance matrix
- * **type_central_state** integer - Specify initialization of the initial central state of the ensemble: 0) use mean state of snapshots; 1) read central state from a NEMO output file; 2) Obtain central state from model task 1 of the ensemble; thus using the state initialized by NEMO
+ * **type_central_state** integer - Specify initialization of the initial central state of the ensemble: 0) use mean state of snapshots; 1) read central state from a NEMO output file; 2) Obtain central state from model task 1; thus using the state initialized by NEMO (=1 is usually used in the offline mode, while =2 is common in the online mode)
  * **ensscale** real - parameter to scale the ensemble spread. This can also be set separately for each model field in the state vector
+
+## Namelist state_vector
+
+This namelist allow to speficy which fields are included in the state vector
+ * **screen** integer - control verbosity of the state vector setup
+ * **n_fields_covar** integer - how many field to read from the covariance matrix. Assumed are that fields with indices 1 to n_fields_covar in the state vector are stored in the covariance matrix file (default=0 for reading all fields included in the state vector). 
+ * **sv_temp** logical - whether to include temperature
+ * **sv_salt** logical - whether to include salinity
+ * **sv_ssh** logical - whether to include sea surface height
+ * **sc_uvel** logical - whether to include zonal velocityght
+ * **sv_vvel** logical - whether to include meridional velocity
+ * **sv_trc** logical, dimension(jptra) - specify for each of the biogeochemical tracers whether it is included in the state vector (default sv_trc(:)=.false)
+
+**Notes:** 
+ * Usually it is useful to include all physics variables in the state vector because only fields included in the state vector are written into the state output file for the assimilation (`file_state`). Whether a field is actually updated by the assimilation can be specified separately in the namelist update_nml.
+ * `update_trc` is only available if the program is compiled with the preprocessor flag (aka 'key' in NEMO) `key_top`. The value `jptra` is then taken from the model code
+
 
 ## Namelist update_nml
 
@@ -41,10 +58,24 @@ This namelist specifies which model fields are updated by the data assimilation.
  * **update_salt** logical - whether to update the salinity field
  * **update_ssh** logical - whether to update the sea surface height field
  * **update_vel** logical - whether to update the horizontal velocity fields
+ * **update_trc** logical, dimension(jptra) - 
  
 For the online-coupled code also the specification for NEMO's ASMINC module are included:
  * **do_asmiau** logical - True: use foreward incremental updating (IAU); False: use direct updating
  * **steps_asmiau** integer - number of time steps over which the IAU is performed
  * **shape_asmiau** integer - shape of the IAU weight function (0 for constant)
 
-## NAemlist state_vector
+**Notes:** 
+ * `update_trc` is only available if the program is compiled with the preprocessor flag (aka 'key' in NEMO) `key_top`. The value `jptra` is then taken from the model code
+
+## Namelist sfields_nml
+
+This namelist specifies the variables in the state vector. The information for the physics variables is coded with the default setting compatible with the ORCA2 case. The speficiations are for the array `sfields`. The dimension of this array is set form the number of physics variables plus the number of biogeochemical tracers included in the state vector. The properties have to be specified individually for each field included in the state vector. In the list `i` denotes the index of a field in the state vector
+ * **sfields(i)%file** string - for `type_ens_init=0`: Specify the name of the input file from which snapshots are read; for `type_ens_init=2`: specify the name of the text file holding the list of snapshot files read to initialize the ensemble
+ * **sfields(i)%file_state** string - for `type_central_state=0` (see `init_nml`): Specify the name of the input file from which the initial state estimate is read (usually only used in the offline mode)
+ * **sfields(i)%variable** string - the name of the variable as specified in the NEMO file. The names are pre-defined with ORDA2 defaults. They only need to be specified if one deviates from these names. Also for the offline mode one needs to specify the variable names.
+ * **sfields(i)%ensscale** real - ensemble scale factor (default=1.0); one might want to adapt this so that the ensemble sread represents the uncertainty
+
+**Note:**
+* If only physics variables are included in the state vector and if these have the default names, then only `sfields(:)%file` need to be specified
+* If biogeochemical tracer are used the names of the variables are taken from NEMO. In this case also only the corresponding file names in `sfields(i)%file` (with i the indices of the tracer variables in the state vector) need to be specified
