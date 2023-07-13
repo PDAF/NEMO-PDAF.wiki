@@ -82,4 +82,5 @@ This namelist specifies the variables in the state vector. The information for t
 
 **Note for the offline mode:**
 In case of the NEMO-PDAF offline mode, the program cannot take the information about model fields from NEMO. Thus, one has to specify
- * **sfields(i)%variable**, **sfields(i)%file**, and **sfields(i)%file_state**
+ * `sfields(i)%variable`, `sfields(i)%file`, and `sfields(i)%file_state`
+
