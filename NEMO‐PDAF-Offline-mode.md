@@ -14,7 +14,12 @@ If you intent to run the offline code with MPI parallelization, a parallel NetCD
 
 ## Running the code
 
-To run the code one needs the namelist files `pdaf_offline.nml` and `namelist_cfg.pdaf`. The latter file is generally same same as fo rthe online mode. Below we describe the options that are parciular for the offline mode.
+To run the code one needs the namelist files `pdaf_offline.nml` and `namelist_cfg.pdaf`. The latter file is generally same same as for the online mode. Below we describe the options that are parciular for the offline mode.
+
+The code can be run utilizing the OpenMP parallelization of PDAF. This can be used if the computer has enough memory to hold the full ensemble. For example, compute clusters have often multiple processor cores and a high amount of memory for each node.
+
+When the code is run that variance and state estimate files can be written. Further the program write one or multiple increment files. These can then be used with NEMO's ASMINC module. (Note: Only if the domain decomposition is not used, time variables is defined as 'unlimited', while it is fixed to one in case of domain decomposition. Thus the increment files might not be directly compatible with the ASMINC module if the domain-decomposition is used.)
+
 
 ### Options in pdaf_offline.nml
 
@@ -29,8 +34,8 @@ Further specifications
  * **use_wet_state** integer - Specify compression of state vector: (0) no compression; (1) use only full vertical mesh columns when surface gird point is wet; (2) compress to store only wet grid points in the state vector (default=0)
  * **jptra** integer - number of biogeochemical tracers included in the state vector (default=0; needs compilation with -Dkey_top)
  * **varname** string - name of the model field in `file_dims` that is used to define the land mask (default='thetao')
- * **ndastp** integer - specification of the date of the analysis in the format YYYYMMDD
- * **incrTime** real - specification of the date of the analysis in the format YYYMMDD.FF, where FF is the fraction of the day.
+ * **ndastp** integer - specification of the date of the analysis in the format YYYYMMDD. This is used in the names of the output files.
+ * **incrTime** real - specification of the date of the analysis in the format YYYMMDD.FF, where FF is the fraction of the day. This time value is writting into the increment file(s) and will be checked by NEMO's ASMINC module for the time validity of the increment.
  * **read_decomp** logical - whether to read the domain decomposition for parallel execution from the decomposition file
  * **file_decomp** string - name of the file holding the domain decomposition information. (For the file format see initialize_offline.F90)
 
@@ -41,5 +46,9 @@ This namelist file is used for the online and offline coupled implementations of
 
 Relevant variables from this file are in the namelists `ensemble_nml`, `state_vector` and `sfields_nml`. These namelist are described in the documentation of the file (see [https://github.com/PDAF/NEMO-PDAF/wiki/Options-for-NEMO%E2%80%90PDAF namelist_cfg.pdaf].
 
-Important for the NEMO-PDAF offline mode is the following: The program cannot take the information about model fields from NEMO. Thus, one has to specify `sfields(i)%variable`, `sfields(i)%file`, and `sfields(i)%file_state` for all variables in the state vector.
+Important for the NEMO-PDAF offline mode is the following: 
+ * The program cannot take the information about model fields from NEMO. Thus, one has to specify `sfields(i)%variable`, `sfields(i)%file`, and `sfields(i)%file_state` for all variables in the state vector.
+ * The settings in `update_nml` specify which variables will be written into the increment file(s).
+
+
 
